@@ -75,7 +75,7 @@ dialog[open]::backdrop { animation: fade-in 350ms ease-out; }
 
 /* Endless ticker: the track holds two identical rows, so sliding by half loops seamlessly. */
 @keyframes marquee { to { transform: translateX(-50%); } }
-.marquee-track { animation: marquee 40s linear infinite; }
+.marquee-track { animation: marquee 120s linear infinite; }
 
 /* Hero entrance: pieces ease in one after another on load. */
 .hero-in { animation: rise-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards; }
