@@ -62,7 +62,7 @@ export default function Footer({ collections }: { collections: ShopifyCollection
         <div className="grid sm:gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
           <div className="pb-8 sm:pb-0">
             <Link href="/" className="flex items-center gap-1 font-serif text-3xl font-semibold leading-tight">
-              <Image src="/logo.png" alt={site.name} width={72} height={72} className="-ml-3 h-[72px] w-[72px]" />
+              <Image src="/footer-logo.png" alt={site.name} width={72} height={72} className="-ml-3 h-[72px] w-[72px] object-contain" />
             </Link>
             <p className="mt-5 max-w-xs text-[15px] leading-7 text-white/90">{site.tagline}.</p>
           </div>
