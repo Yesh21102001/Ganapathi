@@ -75,16 +75,14 @@ export default async function Home() {
     <>
       {/* HERO */}
       <HeroCollage
+        eyebrow="Clothing & Home Textiles"
         title={"Clothing and Home Textiles\nfor the Whole Family"}
-        images={{
-          a: { src: "/images/Contemplative Teal Shirt Portrait.png", alt: "Woman wearing an elegant purple saree" },
-          b: { src: "/images/Burnt Orange Geometric Bedding in a Sunlit Bedroom.png", alt: "Burnt orange geometric bedding" },
-          c: { src: "/images/Smiling Boy in Blue and White Outfit.png", alt: "Man wearing a rust coloured shirt" },
-          center: { src: "/images/Elegant Purple Saree Portrait.png", alt: "Stacked terry towels in warm tones" },
-          d: { src: "/images/Elegant Ivory-and-Gold Lehenga Portrait.png", alt: "Woman wearing an elegant purple saree" },
-          e: { src: "/images/Smiling Girl in Blue Striped Dress.png", alt: "Woman wearing an elegant purple saree" },
-          f: { src: "/images/Elegant Neutral Bedding Stack.png", alt: "Woman wearing an elegant purple saree" },
-        }}
+        stats={[
+          { value: "4", label: "Shop departments" },
+          { value: String(collections.length), label: "Collections" },
+          { value: "WhatsApp", label: "Order support" },
+        ]}
+        image={{ src: "/images/Elegant Purple Saree Portrait.png", alt: "Woman wearing an elegant purple saree" }}
       />
 
       <MarqueeStrip messages={marqueeMessages} />

@@ -43,11 +43,11 @@ export default function AboutPage() {
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-20">
         <div data-reveal="zoom" className="relative aspect-[4/5] overflow-hidden rounded-sm bg-[#EADBC8]">
           <Image
-            src="/images/Elegant Purple Saree Portrait.png"
-            alt="Saree from the Ganapati Vastram range"
+            src="/images/about-us.png"
+            alt="Men's shirt and trousers from the Ganapati Industries range"
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
+            className="object-cover object-top"
           />
         </div>
         <div>
