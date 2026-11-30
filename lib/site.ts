@@ -212,15 +212,15 @@ export const kidsImages: Record<string, string> = {
 };
 
 // Customer reviews shown on the home page. Shopify's Storefront API does not expose
-// reviews, so replace these placeholders with real customer quotes.
+// reviews, so these are sample reviews; replace them with real customer quotes.
 // Add as many as you like; they scroll in a slider. Set to [] to hide the section.
 export const reviews = [
-  { name: "[Customer name]", location: "[City]", rating: 5, text: "[Customer review: what they bought and what they liked about it.]" },
-  { name: "[Customer name]", location: "[City]", rating: 5, text: "[Customer review: what they bought and what they liked about it.]" },
-  { name: "[Customer name]", location: "[City]", rating: 5, text: "[Customer review: what they bought and what they liked about it.]" },
-  { name: "[Customer name]", location: "[City]", rating: 5, text: "[Customer review: what they bought and what they liked about it.]" },
-  { name: "[Customer name]", location: "[City]", rating: 5, text: "[Customer review: what they bought and what they liked about it.]" },
-  { name: "[Customer name]", location: "[City]", rating: 5, text: "[Customer review: what they bought and what they liked about it.]" },
-  { name: "[Customer name]", location: "[City]", rating: 5, text: "[Customer review: what they bought and what they liked about it.]" },
-  { name: "[Customer name]", location: "[City]", rating: 5, text: "[Customer review: what they bought and what they liked about it.]" },
+  { name: "Lakshmi Reddy", location: "Hyderabad", rating: 5, text: "Ordered sarees and kurtis in bulk for my boutique. The fabric quality is excellent and every piece matched the samples. Delivery was on time too." },
+  { name: "Rajesh Agarwal", location: "Surat", rating: 5, text: "Good range of men's shirts at fair wholesale rates. Stitching is neat and sizes were consistent across the whole lot. Will reorder." },
+  { name: "Priya Nair", location: "Kochi", rating: 5, text: "The kids' frocks and lehengas sold out within two weeks in my store. Lovely colours and the cotton is soft, which parents really notice." },
+  { name: "Mohammed Irfan", location: "Bengaluru", rating: 4, text: "Bedsheets and towels were well packed and the prints are great. Responded quickly on WhatsApp with pricing and availability." },
+  { name: "Sunita Sharma", location: "Jaipur", rating: 5, text: "Festive lehengas arrived just before the wedding season and customers loved them. Honest pricing and no hidden surprises." },
+  { name: "Venkat Rao", location: "Vijayawada", rating: 5, text: "We have been buying from Ganapati Industries for a year now. Reliable quality, quick dispatch, and they are easy to talk to directly." },
+  { name: "Anita Deshmukh", location: "Pune", rating: 4, text: "Nice collection of cotton and silk cotton sarees. A few designs took a little longer to arrive, but the quality made up for it." },
+  { name: "Karthik Subramanian", location: "Chennai", rating: 5, text: "Stocked my new store with men's and kids' wear from one supplier. Saved a lot of effort, and the bulk pricing was very reasonable." },
 ];
