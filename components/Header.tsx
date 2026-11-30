@@ -79,6 +79,7 @@ export default function Header({ nav }: { nav: NavItem[] }) {
           className="flex items-center gap-1 whitespace-nowrap font-serif text-xl font-semibold text-[#7B1E2B] sm:text-2xl"
         >
           <Image src="/logo.png" alt={site.name} width={56} height={56} priority className="-my-2 -ml-2 h-14 w-14" />
+          <span className="text-[17px] leading-tight sm:text-xl lg:hidden">Ganapati Industries</span>
         </Link>
 
         <nav aria-label="Main navigation" className="hidden h-full items-stretch gap-9 lg:flex">
