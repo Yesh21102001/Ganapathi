@@ -41,7 +41,7 @@ export default function AboutPage() {
 
       {/* Who we are */}
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-20">
-        <div data-reveal="zoom" className="relative aspect-[4/5] overflow-hidden rounded-sm bg-[#EADBC8]">
+        <div data-reveal="zoom" className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-sm bg-[#EADBC8] lg:max-w-none">
           <Image
             src="/images/about-us.png"
             alt="Men's shirt and trousers from the Ganapati Industries range"

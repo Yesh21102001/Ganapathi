@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { site } from "@/lib/site";
 
 type EnquiryProduct = { title: string; handle: string } | null;
 type Status = "idle" | "sending" | "sent" | "error";
@@ -44,26 +45,22 @@ export default function EnquiryProvider({ children }: { children: React.ReactNod
     };
   }, []);
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  // Opens WhatsApp with the enquiry pre-filled, addressed to the business number.
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget));
-    setStatus("sending");
-    setError("");
-    try {
-      const res = await fetch("/api/enquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, product: product?.title, productHandle: product?.handle }),
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || "Could not send your enquiry. Please try again.");
-      }
-      setStatus("sent");
-    } catch (err) {
-      setStatus("error");
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    }
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const lines = [
+      "New enquiry from the website",
+      product ? `Product: ${product.title}` : "",
+      `Name: ${d.name?.trim()}`,
+      `Phone: ${d.phone?.trim()}`,
+      d.email?.trim() ? `Email: ${d.email.trim()}` : "",
+      "",
+      `Message: ${d.message?.trim()}`,
+    ].filter((l, i) => l !== "" || i === 5);
+    const url = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
+    window.open(url, "_blank");
+    setStatus("sent");
   }
 
   return (
@@ -100,7 +97,7 @@ export default function EnquiryProvider({ children }: { children: React.ReactNod
             <div className="mt-8 text-center">
               <p className="font-serif text-2xl text-[#7B1E2B]">Thank you!</p>
               <p className="mt-2 text-sm text-[#6B4F43]">
-                We have received your enquiry and will contact you soon.
+                WhatsApp has opened with your enquiry. Press send there and we will reply soon.
               </p>
               <button
                 type="button"
@@ -155,10 +152,9 @@ export default function EnquiryProvider({ children }: { children: React.ReactNod
 
               <button
                 type="submit"
-                disabled={status === "sending"}
                 className="w-full rounded-sm bg-[#7B1E2B] px-6 py-3.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#611722] hover:shadow-md active:translate-y-0 disabled:pointer-events-none disabled:opacity-60"
               >
-                {status === "sending" ? "Sending..." : "Send enquiry"}
+                Send on WhatsApp
               </button>
             </form>
           )}

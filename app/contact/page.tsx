@@ -38,7 +38,7 @@ export default async function ContactPage() {
     <>
       <PageHero title="Contact Us" centered eyebrow="Wholesale & bulk enquiries" crumbs={[{ label: "Contact" }]} />
 
-      <section className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:gap-12 lg:px-8 lg:py-20">
+      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:gap-12 lg:px-8 lg:py-20">
         <div className="rounded-sm border border-[#EADFD2] bg-white p-6 sm:p-10">
           <h2 className="font-serif text-3xl font-medium text-[#2A1A14]">Send us your requirement</h2>
           <p className="mt-3 max-w-lg leading-relaxed text-[#6B4F43]">

@@ -69,7 +69,7 @@ export default function ProductGallery({
   };
 
   return (
-    <div className="flex flex-col gap-3 lg:sticky lg:top-24 lg:grid lg:grid-cols-[72px_minmax(0,1fr)] lg:items-start lg:gap-4">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-3 lg:max-w-none lg:sticky lg:top-24 lg:grid lg:grid-cols-[72px_minmax(0,1fr)] lg:items-start lg:gap-4">
       {/* Main image */}
       <div
         className={`relative order-1 aspect-[3/4] overflow-hidden rounded-sm bg-[#EADBC8] lg:order-2 ${
