@@ -4,6 +4,7 @@ import type {
   ShopifyPage,
   ShopifyProduct,
 } from "@/types/shopify";
+import { categoryTree, uniforms, type CategoryNode } from "@/lib/site";
 
 const API_VERSION = "2026-01";
 
@@ -79,6 +80,55 @@ const collectionFields = `
   image { url altText }
 `;
 
+// ---------------------------------------------------------------------------
+// Store scope: this site sells only Women, Uniforms and Home Essentials.
+// Products outside those departments (Men, Kids...) are hidden everywhere, and so are their pages.
+// ---------------------------------------------------------------------------
+
+const WOMEN = "women";
+const HOME = "home-essentials";
+
+const descendants = (node: CategoryNode | undefined): string[] =>
+  node ? [node.handle, ...(node.children ?? []).flatMap((c) => descendants(c))] : [];
+
+/** Every collection handle found anywhere under the given Shopify menu items. */
+function menuHandles(items: ShopifyMenuItem[]): string[] {
+  return items.flatMap((i) => {
+    const h = i.url.match(/\/collections\/([^/?#]+)/)?.[1];
+    return [...(h ? [h] : []), ...menuHandles(i.items)];
+  });
+}
+
+type Scope = { productIds: Set<string>; handles: Set<string> };
+
+/**
+ * Which products and collections belong on the site. Collections added under Uniforms, Women or
+ * Home Essentials in the Shopify main menu are included automatically.
+ */
+async function getScope(): Promise<Scope> {
+  const menu = await safe(getMenu(), []);
+  const under = (pattern: RegExp) => menuHandles(menu.filter((m) => pattern.test(m.title)));
+
+  // A product is shown if it is in any of these collections.
+  const roots = [...new Set([WOMEN, HOME, ...uniforms.map((u) => u.handle), ...under(/uniform/i)])];
+
+  // Every collection that counts as inside the site (decides whether a collection page exists).
+  const handles = new Set([
+    ...roots,
+    ...descendants(categoryTree.find((n) => n.handle === WOMEN)),
+    ...descendants(categoryTree.find((n) => n.handle === HOME)),
+    ...under(/^women/i),
+    ...under(/home\s*essentials/i),
+  ]);
+
+  const query = `{ ${roots
+    .map((h, i) => `c${i}: collection(handle: ${JSON.stringify(h)}) { products(first: 250) { nodes { id } } }`)
+    .join(" ")} }`;
+  const data = await shopifyFetch<Record<string, { products: { nodes: { id: string }[] } } | null>>(query);
+  const productIds = new Set(Object.values(data).flatMap((c) => c?.products.nodes.map((p) => p.id) ?? []));
+  return { productIds, handles };
+}
+
 export type ProductSort = "CREATED_AT" | "BEST_SELLING" | "TITLE" | "PRICE";
 
 export async function getProducts(
@@ -86,15 +136,19 @@ export async function getProducts(
   sortKey: ProductSort = "CREATED_AT",
   reverse = sortKey === "CREATED_AT"
 ) {
-  const data = await shopifyFetch<{ products: { nodes: ShopifyProduct[] } }>(
-    `query Products($first: Int!, $sortKey: ProductSortKeys!, $reverse: Boolean!) {
-      products(first: $first, sortKey: $sortKey, reverse: $reverse) {
-        nodes { ${productFields} }
-      }
-    }`,
-    { first, sortKey, reverse }
-  );
-  return data.products.nodes;
+  // Fetch a full page, then keep only products inside the site's departments.
+  const [data, scope] = await Promise.all([
+    shopifyFetch<{ products: { nodes: ShopifyProduct[] } }>(
+      `query Products($first: Int!, $sortKey: ProductSortKeys!, $reverse: Boolean!) {
+        products(first: $first, sortKey: $sortKey, reverse: $reverse) {
+          nodes { ${productFields} }
+        }
+      }`,
+      { first: 250, sortKey, reverse }
+    ),
+    getScope(),
+  ]);
+  return data.products.nodes.filter((p) => scope.productIds.has(p.id)).slice(0, first);
 }
 
 export async function getCollections() {
@@ -102,6 +156,20 @@ export async function getCollections() {
     `query Collections { collections(first: 250) { nodes { ${collectionFields} } } }`
   );
   return data.collections.nodes;
+}
+
+export type ShopifyMenuItem = { title: string; url: string; items: ShopifyMenuItem[] };
+
+/** A navigation menu from Shopify admin (Online Store > Navigation), up to three levels deep. */
+export async function getMenu(handle = "main-menu"): Promise<ShopifyMenuItem[]> {
+  const leaf = "title url";
+  const data = await shopifyFetch<{ menu: { items: ShopifyMenuItem[] } | null }>(
+    `query Menu($handle: String!) { menu(handle: $handle) { items { ${leaf} items { ${leaf} items { ${leaf} } } } } }`,
+    { handle }
+  );
+  const fill = (items: Partial<ShopifyMenuItem>[] | undefined): ShopifyMenuItem[] =>
+    (items ?? []).map((i) => ({ title: i.title ?? "", url: i.url ?? "", items: fill(i.items) }));
+  return fill(data.menu?.items);
 }
 
 /** Collections plus the first product's image, so category cards can show a picture even when the collection has none. */
@@ -135,7 +203,9 @@ export async function getProductByHandle(handle: string) {
     }`,
     { handle }
   );
-  return data.product;
+  if (!data.product) return null;
+  const scope = await getScope();
+  return scope.productIds.has(data.product.id) ? data.product : null;
 }
 
 export async function getCollectionByHandle(handle: string) {
@@ -150,7 +220,13 @@ export async function getCollectionByHandle(handle: string) {
     }`,
     { handle }
   );
-  return data.collection;
+  if (!data.collection) return null;
+  const scope = await getScope();
+  const products = { nodes: data.collection.products.nodes.filter((p) => scope.productIds.has(p.id)) };
+  // Collections outside the site's departments (Men, Kids...) do not exist here. Cross-cutting ones
+  // like New Arrivals stay, showing only in-scope products.
+  if (products.nodes.length === 0 && !scope.handles.has(handle)) return null;
+  return { ...data.collection, products };
 }
 
 export async function getPage(handle: string) {

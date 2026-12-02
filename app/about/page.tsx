@@ -11,13 +11,12 @@ export const metadata: Metadata = {
 
 const categories = [
   { title: "Women", text: "Sarees, lehengas, kurtis and festive wear.", href: "/collections/women", img: "/images/Elegant Ivory-and-Gold Lehenga Portrait.png" },
-  { title: "Men", text: "Shirts, tees and everyday essentials.", href: "/collections/men", img: "/images/Contemplative Teal Shirt Portrait.png" },
-  { title: "Kids", text: "Ethnic and casual wear for boys and girls.", href: "/collections/kids", img: "/images/Smiling Girl in Blue Striped Dress.png" },
+  { title: "Uniforms", text: "School, college, medical and corporate uniforms.", href: "/collections/school-uniform", img: "/images/uniforms-kids-pair.png" },
   { title: "Home Essentials", text: "Bedsheets, towels and bedding sets.", href: "/collections/home-essentials", img: "/images/Burnt Orange Geometric Bedding in a Sunlit Bedroom.png" },
 ];
 
 const strengths = [
-  { title: "One supplier, whole family", text: "Women, men, kids and home textiles from a single source, so you consolidate orders instead of juggling vendors." },
+  { title: "One supplier, whole family", text: "Women's wear, uniforms and home textiles from a single source, so you consolidate orders instead of juggling vendors." },
   { title: "Fabric-first sourcing", text: "Cotton, silk cotton, organza and more, selected for how they wear, wash and last on your shelves." },
   { title: "Bulk-friendly ordering", text: "Order by size set or full range. Tell us your quantities and we will quote against your requirement." },
   { title: "Direct communication", text: "Talk to us directly on phone or WhatsApp for samples, pricing and availability. No middle layers." },
@@ -91,10 +90,10 @@ export default function AboutPage() {
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7B1E2B]">What we supply</p>
             <h2 className="mt-3 font-serif text-3xl font-medium text-[#2A1A14] sm:text-4xl">
-              Four categories, one order
+              Three categories, one order
             </h2>
           </div>
-          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-3 lg:gap-6">
             {categories.map((c) => (
               <Link key={c.title} href={c.href} data-reveal="zoom" className="group block">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-[#EADBC8]">

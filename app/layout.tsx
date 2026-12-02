@@ -8,7 +8,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import MobileTabBar from "@/components/MobileTabBar";
 import ScrollReveal from "@/components/ScrollReveal";
 import EnquiryProvider from "@/components/EnquiryProvider";
-import { getCollections, safe } from "@/lib/shopify";
+import { getCollections, getMenu, safe } from "@/lib/shopify";
 import { buildNav, site } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -29,14 +29,14 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const collections = await safe(getCollections(), []);
+  const [collections, menu] = await Promise.all([safe(getCollections(), []), safe(getMenu(), [])]);
 
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body className={`${inter.variable} ${marcellus.variable} pb-16 font-sans antialiased md:pb-0`}>
         <EnquiryProvider>
           <AnnouncementBar messages={site.announcements} href={`https://wa.me/${site.whatsapp}`} />
-          <Header nav={buildNav(new Map(collections.map((c) => [c.handle, c.title])))} />
+          <Header nav={buildNav(new Map(collections.map((c) => [c.handle, c.title])), menu)} />
           <main id="main">{children}</main>
           <Footer collections={collections} />
           <WhatsAppButton />

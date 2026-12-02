@@ -75,14 +75,37 @@ export default async function Home() {
     <>
       {/* HERO */}
       <HeroCollage
-        eyebrow="Clothing & Home Textiles"
-        title={"Clothing and Home Textiles\nfor the Whole Family"}
+        slides={[
+          {
+            eyebrow: "Women's Wear",
+            title: "Sarees and Ethnic Wear\nfor Every Occasion",
+            text: "Sarees, lehengas, kurtis and festive wear, chosen with care for every woman.",
+            buttonLabel: "Shop Women",
+            href: "/collections/women",
+            image: { src: "/images/Elegant Purple Saree Portrait.png", alt: "Woman wearing an elegant purple saree" },
+          },
+          {
+            eyebrow: "Uniforms",
+            title: "Uniforms for Schools,\nColleges and Workplaces",
+            text: "School, college, medical and corporate uniforms, made to last and supplied in bulk.",
+            buttonLabel: "Shop Uniforms",
+            href: "/collections/school-uniform",
+            image: { src: "/images/hero-uniforms.png", alt: "Young man and woman in blue shirts and navy trousers" },
+          },
+          {
+            eyebrow: "Home Essentials",
+            title: "Bedsheets, Towels and\nHome Textiles",
+            text: "Bedsheets, bath towels, covers and more to make every home feel comfortable.",
+            buttonLabel: "Shop Home Essentials",
+            href: "/collections/home-essentials",
+            image: { src: "/images/home-essentials-collection.png", alt: "Folded bedsheets and linen on a shelf" },
+          },
+        ]}
         stats={[
           { value: String(shopCollections.length), label: "Shop departments" },
           { value: String(collections.length), label: "Collections" },
           { value: "WhatsApp", label: "Order support" },
         ]}
-        image={{ src: "/images/Elegant Purple Saree Portrait.png", alt: "Woman wearing an elegant purple saree" }}
       />
 
       <MarqueeStrip messages={marqueeMessages} />

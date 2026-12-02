@@ -66,8 +66,6 @@ export const shopByCollection = [
 // Separate from `shopByCollection`, which only controls the home page cards.
 export const categoryTabs = [
   { handle: "women", title: "Women's Wear" },
-  { handle: "men", title: "Men's Wear" },
-  { handle: "kids", title: "Kids Wear" },
   { handle: "home-essentials", title: "Home Essentials" },
 ];
 
@@ -156,8 +154,8 @@ export function categoryPath(handle: string, nodes: CategoryNode[] = categoryTre
 // Scrolling ticker under the home page hero. Replace with real offers (e.g. "Free shipping above Rs. 999") when you have them.
 export const marqueeMessages = [
   "Sarees & Lehengas",
-  "Men's Shirts & Kurtas",
-  "Kids Wear",
+  "School & College Uniforms",
+  "Medical & Corporate Wear",
   "Bedsheets & Home Textiles",
   "Clothing for the Whole Family",
 ];
@@ -167,9 +165,57 @@ export type NavLink = { label: string; href: string };
 export type NavGroup = { label?: string; href?: string; links: NavLink[] };
 export type NavItem = { href: string; label: string; groups?: NavGroup[] };
 
+type MenuItem = { title: string; url: string; items: MenuItem[] };
+
+/** Path of a Shopify menu link ("https://shop.com/collections/x" -> "/collections/x"), or "" if it has none. */
+function menuPath(url: string): string {
+  if (!url) return "";
+  try {
+    return new URL(url, "https://x.invalid").pathname;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Turns one top-level Shopify menu item into a header dropdown, so collections added to the menu
+ * in Shopify admin appear automatically. Links to collections that are not published are dropped.
+ */
+function navFromMenuItem(item: MenuItem, titles: Map<string, string>): NavItem | null {
+  const toLink = (i: MenuItem): NavLink | null => {
+    const path = menuPath(i.url);
+    if (!path || path === "/") return null;
+    const handle = path.match(/^\/collections\/([^/]+)$/)?.[1];
+    if (handle && !titles.has(handle)) return null;
+    return { label: i.title, href: path };
+  };
+  const children = item.items;
+  const nested = children.filter((c) => c.items.length > 0);
+  const plain = children.filter((c) => c.items.length === 0).flatMap((c) => toLink(c) ?? []);
+  const groups: NavGroup[] = [];
+  for (const c of nested) {
+    const links = c.items.flatMap((g) => toLink(g) ?? []);
+    if (links.length) groups.push({ label: c.title, href: toLink(c)?.href, links });
+  }
+  if (plain.length) groups.push({ label: nested.length ? "More" : undefined, links: plain });
+  if (groups.length === 0) return null;
+  const href = toLink(item)?.href ?? groups[0].href ?? groups[0].links[0].href;
+  return { href, label: item.title, groups };
+}
+
 // Header navigation, in this order. `titles` maps collection handle -> title (from Shopify),
-// used to label the dropdown links built from `categoryTree`.
-export function buildNav(titles: Map<string, string>): NavItem[] {
+// used to label the dropdown links built from `categoryTree`. If `menu` (Shopify's main menu) has
+// Women, Uniforms or Home Essentials, that menu item wins, so new collections placed under them in
+// Shopify admin show up on their own. Otherwise the built-in lists below are used.
+export function buildNav(titles: Map<string, string>, menu: MenuItem[] = []): NavItem[] {
+  const fromMenu = (pattern: RegExp) => {
+    const item = menu.find((m) => pattern.test(m.title));
+    return item ? navFromMenuItem(item, titles) : null;
+  };
+  const menuWomen = fromMenu(/^women/i);
+  const menuUniforms = fromMenu(/uniform/i);
+  const menuHome = fromMenu(/home\s*essentials/i);
+
   const link = (handle: string): NavLink[] => {
     const label = titles.get(handle);
     return label ? [{ label, href: `/collections/${handle}` }] : [];
@@ -197,27 +243,44 @@ export function buildNav(titles: Map<string, string>): NavItem[] {
   return [
     { href: "/", label: "Home" },
     { href: "/collections/new-arrivals", label: "New Arrivals" },
-    top("women", "Women"),
-    // Shown once a "school-uniform" collection exists in Shopify.
-    ...(titles.has("school-uniform") ? [top("school-uniform", "Uniforms")] : []),
-    top("home-essentials", "Home Essentials"),
+    menuWomen ? { ...menuWomen, label: "Women" } : top("women", "Women"),
+    // Built-in fallback is shown once a "school-uniform" collection exists in Shopify.
+    ...(menuUniforms
+      ? [{ ...menuUniforms, label: "Uniforms" }]
+      : titles.has("school-uniform")
+        ? [
+            {
+              href: "/collections/school-uniform",
+              label: "Uniforms",
+              groups: [
+                {
+                  links: uniforms
+                    .filter((u) => titles.has(u.handle))
+                    .map((u) => ({ label: u.label, href: `/collections/${u.handle}` })),
+                },
+              ],
+            },
+          ]
+        : []),
+    menuHome ? { ...menuHome, label: "Home Essentials" } : top("home-essentials", "Home Essentials"),
   ];
 }
 
-// Shopify collections shown in the "For kids" section, in this order.
-export const kids = [
-  { label: "Frocks", handle: "girls-frocks" },
-  { label: "Lehengas", handle: "kids-lehengas" },
-  { label: "Shirts (Boys)", handle: "kids-shirts" },
-  { label: "Jeans (Boys)", handle: "kids-jeans" },
+// Shopify collections shown in the Uniforms section on the home page, in this order.
+// `handle` is the Shopify collection handle; `label` is the card title.
+export const uniforms = [
+  { label: "School Uniforms", handle: "school-uniform" },
+  { label: "College Uniforms", handle: "college-uniforms" },
+  { label: "Doctor / Medical Uniforms", handle: "doctor-medical-uniforms" },
+  { label: "Corporate / Office Wear", handle: "corporate-office-wear" },
 ];
 
-// Local images for the "For kids" tiles, keyed by collection handle (override the Shopify image).
-export const kidsImages: Record<string, string> = {
-  "girls-frocks": "/images/kids-frocks.png",
-  "kids-lehengas": "/images/kids-lehengas.png",
-  "kids-shirts": "/images/kids-shirts.png",
-  "kids-jeans": "/images/kids-jeans.png",
+// Local images for the Uniforms tiles, keyed by collection handle (override the Shopify image).
+export const uniformImages: Record<string, string> = {
+  "school-uniform": "/images/uniforms-kids-pair.png",
+  "college-uniforms": "/images/uniforms-college.png",
+  "doctor-medical-uniforms": "/images/uniforms-medical.png",
+  "corporate-office-wear": "/images/uniforms-corporate.png",
 };
 
 // Customer reviews shown on the home page. Shopify's Storefront API does not expose

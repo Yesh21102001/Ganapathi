@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { kids, kidsImages } from "@/lib/site";
+import { uniforms, uniformImages } from "@/lib/site";
 import { placeholderColors } from "@/components/CategoryCard";
 
 export default function KidsSection({
@@ -10,17 +10,17 @@ export default function KidsSection({
   collections: { handle: string; image?: { url: string; altText: string | null } | null }[];
 }) {
   const byHandle = new Map(collections.map((c) => [c.handle, c]));
-  const items = kids.filter((k) => byHandle.has(k.handle));
+  const items = uniforms.filter((k) => byHandle.has(k.handle));
   if (items.length === 0) return null;
 
   return (
     <section className="bg-[#FBF7F1]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-        <h2 data-reveal="fade" className="font-serif text-3xl font-medium text-[#2A1A14] sm:text-4xl">For kids</h2>
+        <h2 data-reveal="fade" className="font-serif text-3xl font-medium text-[#2A1A14] sm:text-4xl">Uniforms</h2>
 
         <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {items.map((k, i) => {
-            const src = kidsImages[k.handle] ?? byHandle.get(k.handle)?.image?.url;
+            const src = uniformImages[k.handle] ?? byHandle.get(k.handle)?.image?.url;
             return (
               <li key={k.handle} data-reveal="zoom">
                 <Link
