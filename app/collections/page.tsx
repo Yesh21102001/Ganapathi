@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getCollectionPreviews, safe } from "@/lib/shopify";
 import CollectionTabs, { type Tab, type TabGroup, type TabItem } from "@/components/CollectionTabs";
 import PageHero from "@/components/PageHero";
-import { categoryTree, collectionImages, shopByCollection } from "@/lib/site";
+import { categoryTabs, categoryTree, collectionImages } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Collections" };
 
@@ -23,7 +23,7 @@ export default async function CollectionsPage() {
 
   // One tab per top-level category. Plain sub-categories come first as one group;
   // sub-categories that have their own children (Girls, Boys, Bedroom...) get a titled group each.
-  const tabs: Tab[] = shopByCollection.flatMap((entry) => {
+  const tabs: Tab[] = categoryTabs.flatMap((entry) => {
     const node = categoryTree.find((n) => n.handle === entry.handle);
     if (!node?.children) return [];
     const groups: TabGroup[] = [];

@@ -78,7 +78,7 @@ export default async function Home() {
         eyebrow="Clothing & Home Textiles"
         title={"Clothing and Home Textiles\nfor the Whole Family"}
         stats={[
-          { value: "4", label: "Shop departments" },
+          { value: String(shopCollections.length), label: "Shop departments" },
           { value: String(collections.length), label: "Collections" },
           { value: "WhatsApp", label: "Order support" },
         ]}
@@ -108,7 +108,7 @@ export default async function Home() {
                 All collections
               </Link>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
               {shopByCollection.flatMap((entry, index) => {
                 const collection = shopCollections.find((c) => c.handle === entry.handle);
                 return collection ? [{ collection, title: entry.title, index }] : [];

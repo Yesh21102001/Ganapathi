@@ -28,7 +28,7 @@ export const site = {
 
 // Collections that should lead the navigation when they exist in Shopify.
 // Everything else Shopify returns follows in its own order.
-export const priorityHandles = ["women", "men", "kids", "home-essentials"];
+export const priorityHandles = ["women", "school-uniform", "home-essentials"];
 
 // Shopify collections shown as chips in the Home Essentials banner, in this order.
 // `handle` is the Shopify collection handle; `label` is what the chip says.
@@ -52,10 +52,19 @@ export const collectionImages: Record<string, string> = {
   men: "/images/men-collection.png",
   kids: "/images/kids-collection.png",
   "home-essentials": "/images/home-essentials-collection.png",
+  "school-uniform": "/images/uniforms-kids-pair.png",
 };
 
 // The "Shop by collection" cards: only these collections, with these titles.
 export const shopByCollection = [
+  { handle: "women", title: "Women's Wear" },
+  { handle: "school-uniform", title: "Uniforms" },
+  { handle: "home-essentials", title: "Home Essentials" },
+];
+
+// Titles for the top-level categories on the Collections pages (tabs and breadcrumbs).
+// Separate from `shopByCollection`, which only controls the home page cards.
+export const categoryTabs = [
   { handle: "women", title: "Women's Wear" },
   { handle: "men", title: "Men's Wear" },
   { handle: "kids", title: "Kids Wear" },
@@ -189,8 +198,8 @@ export function buildNav(titles: Map<string, string>): NavItem[] {
     { href: "/", label: "Home" },
     { href: "/collections/new-arrivals", label: "New Arrivals" },
     top("women", "Women"),
-    top("men", "Men"),
-    top("kids", "Kids"),
+    // Shown once a "school-uniform" collection exists in Shopify.
+    ...(titles.has("school-uniform") ? [top("school-uniform", "Uniforms")] : []),
     top("home-essentials", "Home Essentials"),
   ];
 }

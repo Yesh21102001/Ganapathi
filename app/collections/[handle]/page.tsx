@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getCollectionByHandle, getCollectionPreviews, safe } from "@/lib/shopify";
 import CollectionFilters from "@/components/CollectionFilters";
 import PageHero from "@/components/PageHero";
-import { categoryPath, shopByCollection } from "@/lib/site";
+import { categoryPath, categoryTabs, shopByCollection } from "@/lib/site";
 
 type Props = {
   params: Promise<{ handle: string }>;
@@ -26,7 +26,7 @@ export default async function CollectionPage({ params }: Props) {
 
   // Where this collection sits in the category tree (Kids > Girls > Frocks ...), for the breadcrumb.
   const path = categoryPath(handle);
-  const titleFor = (h: string, fallback: string) => shopByCollection.find((s) => s.handle === h)?.title ?? fallback;
+  const titleFor = (h: string, fallback: string) => [...categoryTabs, ...shopByCollection].find((s) => s.handle === h)?.title ?? fallback;
   const title = titleFor(handle, collection.title);
 
   // Titles of parent categories, for the breadcrumb (only needed on nested pages).
