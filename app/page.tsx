@@ -90,7 +90,7 @@ export default async function Home() {
             text: "School, college, medical and corporate uniforms, made to last and supplied in bulk.",
             buttonLabel: "Shop Uniforms",
             href: "/collections/school-uniform",
-            image: { src: "/images/hero-uniforms.png", alt: "Young man and woman in blue shirts and navy trousers" },
+            image: { src: "/images/hero-uniforms-2.png", alt: "Young man and woman in college uniforms with backpacks" },
           },
           {
             eyebrow: "Home Essentials",
@@ -98,7 +98,7 @@ export default async function Home() {
             text: "Bedsheets, bath towels, covers and more to make every home feel comfortable.",
             buttonLabel: "Shop Home Essentials",
             href: "/collections/home-essentials",
-            image: { src: "/images/home-essentials-collection.png", alt: "Folded bedsheets and linen on a shelf" },
+            image: { src: "/images/hero-home-essentials.png", alt: "Grey quilted bedding set on a bed against a terracotta wall" },
           },
         ]}
         stats={[
