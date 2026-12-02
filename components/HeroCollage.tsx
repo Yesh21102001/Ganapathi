@@ -31,6 +31,29 @@ export default function HeroCollage({
   const [paused, setPaused] = useState(false);
   const delay = (ms: number) => ({ "--hero-delay": `${ms}ms` }) as React.CSSProperties;
 
+  // Slide motion. The active slide glides in from the right while the previous one glides out to the left.
+  // A slide waiting on the right is repositioned instantly (no transition) so it is never seen moving.
+  const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+  const MS = 1200;
+  const stateOf = (i: number): "active" | "prev" | "next" => {
+    const rel = (i - index + slides.length) % slides.length;
+    return rel === 0 ? "active" : rel === slides.length - 1 ? "prev" : "next";
+  };
+  const motion = (i: number, distance: string, enterDelayMs: number): React.CSSProperties => {
+    const st = stateOf(i);
+    const x = st === "active" ? "0px" : st === "prev" ? `calc(-1 * ${distance})` : distance;
+    return {
+      transform: `translate3d(${x}, 0, 0)`,
+      opacity: st === "active" ? 1 : 0,
+      visibility: st === "active" ? "visible" : "hidden",
+      transition:
+        st === "next"
+          ? "none"
+          : `transform ${MS}ms ${EASE} ${st === "active" ? enterDelayMs : 0}ms, opacity ${MS}ms ${EASE} ${st === "active" ? enterDelayMs : 0}ms, visibility 0s linear ${st === "active" ? 0 : MS}ms`,
+      willChange: "transform, opacity",
+    };
+  };
+
   useEffect(() => {
     if (slides.length < 2 || paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -63,9 +86,8 @@ export default function HeroCollage({
                 <div
                   key={s.href}
                   aria-hidden={!active}
-                  className={`col-start-1 row-start-1 transition-opacity duration-500 ${
-                    active ? "opacity-100" : "pointer-events-none invisible opacity-0"
-                  }`}
+                  style={motion(i, "64px", 160)}
+                  className={`col-start-1 row-start-1 motion-reduce:!transition-none ${active ? "" : "pointer-events-none"}`}
                 >
                   <p className="inline-flex items-center gap-2 rounded-full border border-[#2A1A14]/15 bg-white/60 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B4F43]">
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#7B1E2B]" />
@@ -123,9 +145,8 @@ export default function HeroCollage({
                   priority={i === 0}
                   aria-hidden={i !== index}
                   sizes="(min-width: 1024px) 440px, 80vw"
-                  className={`object-cover object-top transition-[opacity,transform] duration-700 group-hover:scale-105 ${
-                    i === index ? "opacity-100" : "opacity-0"
-                  }`}
+                  style={motion(i, "100%", 0)}
+                  className="object-cover object-top motion-reduce:!transition-none"
                 />
               ))}
             </div>
