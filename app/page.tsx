@@ -131,7 +131,7 @@ export default async function Home() {
                 All collections
               </Link>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 max-sm:[&>:first-child:nth-last-child(3)]:col-span-2 max-sm:[&>:first-child:nth-last-child(3)>div:first-child]:aspect-[4/3] max-sm:[&>:first-child:nth-last-child(3)_img]:object-top">
               {shopByCollection.flatMap((entry, index) => {
                 const collection = shopCollections.find((c) => c.handle === entry.handle);
                 return collection ? [{ collection, title: entry.title, index }] : [];
